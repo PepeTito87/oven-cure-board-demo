@@ -567,3 +567,72 @@ body.sound-on .sound-gate { display: none; }
   .top { grid-template-columns: 1fr; }
   .clock-block, .counts { justify-content: flex-start; text-align: left; }
 }
+
+
+/* Oven color coding. Red stays reserved for overdue parts. */
+.oven-color-0 { --oven: #3b82f6; --oven-tint: rgba(59, 130, 246, 0.16); }
+.oven-color-1 { --oven: #f59e0b; --oven-tint: rgba(245, 158, 11, 0.16); }
+.oven-color-2 { --oven: #14b8a6; --oven-tint: rgba(20, 184, 166, 0.16); }
+.oven-color-3 { --oven: #a855f7; --oven-tint: rgba(168, 85, 247, 0.16); }
+.oven-color-4 { --oven: #10b981; --oven-tint: rgba(16, 185, 129, 0.16); }
+.oven-color-5 { --oven: #ec4899; --oven-tint: rgba(236, 72, 153, 0.16); }
+.oven-color-6 { --oven: #0ea5e9; --oven-tint: rgba(14, 165, 233, 0.16); }
+.oven-color-7 { --oven: #84cc16; --oven-tint: rgba(132, 204, 22, 0.16); }
+
+.oven-dot {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  min-width: 12px;
+  min-height: 12px;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--oven, #9aafc3);
+  vertical-align: 0.04em;
+}
+
+.oven-board[class*="oven-color-"] {
+  border-top: 7px solid var(--oven);
+}
+
+.oven-board[class*="oven-color-"] .oven-board-head {
+  margin: -12px -14px 0;
+  padding: 10px 14px 8px;
+  background: var(--oven-tint);
+}
+
+.oven-title {
+  display: flex;
+  align-items: center;
+}
+
+/* Sound button: easy to tap, and always above the full-screen sound prompt. */
+.legend {
+  position: relative;
+  z-index: 6;
+}
+
+.sound-chip {
+  position: relative;
+  z-index: 7;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0.2);
+  flex: 0 0 auto;
+  max-width: 48%;
+  white-space: normal;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.legend p {
+  min-width: 0;
+}
+
+.sound-gate {
+  touch-action: manipulation;
+  cursor: pointer;
+}

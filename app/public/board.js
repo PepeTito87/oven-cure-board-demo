@@ -55,25 +55,73 @@ function playChime(level = 0.22) {
   });
 }
 
-async function unlock() {
-  if (unlocked) return;
+let soundOn = false;
+let soundStarted = false;
+
+function paintSound() {
+  soundChip.textContent = soundOn ? 'Sound: On' : 'Sound: Off - Tap to unmute';
+  soundChip.classList.toggle('on', soundOn);
+  soundChip.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  // Hide the full-screen "Tap to enable sound" prompt once sound has been turned on.
+  document.body.classList.toggle('sound-on', soundOn || soundStarted);
+  unlocked = soundOn;
+}
+
+// Must run synchronously inside the tap/click handler so mobile browsers allow audio.
+function primeAudio() {
   const ctx = ensureAudio();
+  if (!ctx) return null;
+  try {
+    const resumed = ctx.resume();
+    if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+  } catch {
+    /* resume can throw on very old browsers */
+  }
+  try {
+    // Playing a tiny silent buffer inside the gesture unlocks audio on iPhone/iPad Safari.
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    /* ignore */
+  }
+  return ctx;
+}
+
+function turnSoundOn() {
+  const ctx = primeAudio();
   if (!ctx) {
     soundChip.textContent = 'No audio';
     return;
   }
-  try {
-    await ctx.resume();
-    if (ctx.state !== 'running') return;
-    unlocked = true;
-    document.body.classList.add('sound-on');
-    soundChip.textContent = 'Sound on';
-    soundChip.classList.add('on');
-    playChime(0.12);
-    syncAlarm();
-  } catch {
-    /* The page still shows the tap overlay so a gesture can try again. */
-  }
+  let tries = 0;
+  const settle = () => {
+    if (soundOn) return;
+    if (ctx.state === 'running') {
+      soundOn = true;
+      soundStarted = true;
+      paintSound();
+      playChime(0.18);
+      syncAlarm();
+      return;
+    }
+    tries += 1;
+    if (tries < 12) setTimeout(settle, 60);
+  };
+  settle();
+}
+
+function turnSoundOff() {
+  soundOn = false;
+  paintSound();
+  syncAlarm();
+}
+
+function toggleSound() {
+  if (soundOn) turnSoundOff();
+  else turnSoundOn();
 }
 
 function anyDone() {
@@ -106,13 +154,22 @@ function el(tag, className, text) {
   return node;
 }
 
+const OVEN_COLOR_COUNT = 8;
+
+function ovenColorIndex(oven) {
+  const index = board && board.ovens ? board.ovens.findIndex((item) => item.id === oven.id) : -1;
+  return (index < 0 ? 0 : index) % OVEN_COLOR_COUNT;
+}
+
 function buildOvenBox(oven) {
-  const box = el('article', 'oven-board');
+  const box = el('article', 'oven-board oven-color-' + ovenColorIndex(oven));
   box.dataset.oven = oven.id;
   const temp = splitTemperature(oven.tempLabel);
   const head = el('header', 'oven-board-head');
   const titles = el('div');
-  titles.append(el('h2', 'oven-title', oven.name));
+  const title = el('h2', 'oven-title');
+  title.append(el('span', 'oven-dot'), document.createTextNode(oven.name));
+  titles.append(title);
   const tempLine = el('p', 'temp', temp.celsius || 'No temp');
   if (temp.fahrenheit) tempLine.append(el('small', '', ` ${temp.fahrenheit}`));
   titles.append(tempLine);
@@ -277,9 +334,8 @@ async function refresh() {
   }
 }
 
-document.getElementById('sound-gate').addEventListener('click', () => { unlock(); });
-soundChip.addEventListener('click', () => { unlock(); });
-document.addEventListener('pointerdown', () => { unlock(); }, { capture: true });
+document.getElementById('sound-gate').addEventListener('click', () => { if (!soundOn) turnSoundOn(); });
+soundChip.addEventListener('click', () => { toggleSound(); });
 
 refresh();
 setInterval(refresh, 8000);
@@ -291,5 +347,4 @@ source.onerror = () => setLink('Reconnecting', 'bad');
 new ResizeObserver(() => fit()).observe(grid);
 window.addEventListener('resize', () => fit());
 
-ensureAudio();
-unlock().catch(() => {});
+paintSound();

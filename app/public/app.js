@@ -95,6 +95,32 @@ function applyPreset(preset, focus = 'mp') {
   else mp.focus();
 }
 
+const OVEN_COLOR_COUNT = 8;
+
+// Color follows the oven's place in the full oven list, so the Station and TV board match.
+function ovenColorClass(ovenOrId) {
+  const id = typeof ovenOrId === 'string' ? ovenOrId : ovenOrId && ovenOrId.id;
+  const all = (workspace && workspace.ovens) || [];
+  const enabled = all.filter((oven) => oven.enabled);
+  const list = enabled.length ? enabled : all;
+  let index = list.findIndex((oven) => oven.id === id);
+  if (index < 0 && typeof ovenOrId !== 'string' && ovenOrId) {
+    index = list.findIndex((oven) => oven.name === ovenOrId.name);
+  }
+  if (index < 0 && ovenOrId && ovenOrId.ovenName) {
+    index = list.findIndex((oven) => oven.name === ovenOrId.ovenName);
+  }
+  if (index < 0) {
+    const name = typeof ovenOrId === 'string' ? '' : (ovenOrId && (ovenOrId.name || ovenOrId.ovenName));
+    index = all.findIndex((oven) => oven.id === id || (name && oven.name === name));
+  }
+  return 'oven-color-' + ((index < 0 ? 0 : index) % OVEN_COLOR_COUNT);
+}
+
+function ovenDot() {
+  return h('span', { class: 'oven-dot', 'aria-hidden': 'true' });
+}
+
 function enabledOvens() {
   return (workspace?.ovens || []).filter((oven) => oven.enabled);
 }
@@ -123,12 +149,12 @@ function paintOvens() {
   enabled.forEach((oven, index) => {
     ovenHost.append(h('button', {
       type: 'button',
-      class: `oven-pick${oven.id === selectedOven ? ' selected' : ''}`,
+      class: `oven-pick ${ovenColorClass(oven)}${oven.id === selectedOven ? ' selected' : ''}`,
       'aria-pressed': oven.id === selectedOven ? 'true' : 'false',
       onClick: () => selectOven(oven.id),
     }, [
       index < 9 ? h('span', { class: 'oven-key' }, String(index + 1)) : null,
-      h('span', { class: 'oven-name' }, oven.name),
+      h('span', { class: 'oven-name' }, [ovenDot(), oven.name]),
       h('span', { class: 'oven-temp' }, oven.tempLabel || 'No temperature label'),
       h('span', { class: 'oven-state' }, ovenStatus(oven)),
     ]));
@@ -177,7 +203,7 @@ function paintActive() {
       class: 'oven-box-head',
       onClick: () => selectOven(oven.id),
     }, [
-      h('span', { class: 'oven-box-name' }, oven.name),
+      h('span', { class: 'oven-box-name' }, [ovenDot(), oven.name]),
       h('span', { class: 'oven-box-temp' }, [
         temp.celsius || 'No temp',
         temp.fahrenheit ? h('small', {}, temp.fahrenheit) : null,
@@ -209,7 +235,7 @@ function paintActive() {
       }
     }
     activeHost.append(h('section', {
-      class: `oven-box${oven.id === selectedOven ? ' selected' : ''}`,
+      class: `oven-box ${ovenColorClass(oven)}${oven.id === selectedOven ? ' selected' : ''}`,
     }, [head, body]));
   }
 }
@@ -270,7 +296,7 @@ function formatLogDate(epochMs) {
 function logCells(entry, withDate) {
   return [
     withDate ? h('td', {}, formatLogDate(entry.clearedAt)) : null,
-    h('td', {}, entry.ovenName),
+    h('td', {}, [h('span', { class: 'oven-dot ' + ovenColorClass({ id: entry.ovenId, name: entry.ovenName }), 'aria-hidden': 'true' }), entry.ovenName]),
     h('td', {}, entry.mpNumber),
     h('td', {}, entry.lotNumber || ''),
     h('td', {}, entry.initials || ''),

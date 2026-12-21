@@ -801,3 +801,58 @@ body.station .settings-label { margin: 8px 0 0; }
   color: #d5e2ee;
   text-decoration: underline;
 }
+
+
+/* Oven color coding. Red stays reserved for overdue parts. */
+.oven-color-0 { --oven: #3b82f6; --oven-tint: rgba(59, 130, 246, 0.16); }
+.oven-color-1 { --oven: #f59e0b; --oven-tint: rgba(245, 158, 11, 0.16); }
+.oven-color-2 { --oven: #14b8a6; --oven-tint: rgba(20, 184, 166, 0.16); }
+.oven-color-3 { --oven: #a855f7; --oven-tint: rgba(168, 85, 247, 0.16); }
+.oven-color-4 { --oven: #10b981; --oven-tint: rgba(16, 185, 129, 0.16); }
+.oven-color-5 { --oven: #ec4899; --oven-tint: rgba(236, 72, 153, 0.16); }
+.oven-color-6 { --oven: #0ea5e9; --oven-tint: rgba(14, 165, 233, 0.16); }
+.oven-color-7 { --oven: #84cc16; --oven-tint: rgba(132, 204, 22, 0.16); }
+
+.oven-dot {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  min-width: 10px;
+  min-height: 10px;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--oven, #9aafc3);
+  vertical-align: 0.02em;
+  flex: 0 0 auto;
+}
+
+.oven-pick[class*="oven-color-"] {
+  border-left: 6px solid var(--oven);
+  box-shadow: inset 0 4px 0 var(--oven);
+}
+
+.oven-pick[class*="oven-color-"].selected {
+  border-color: #7ad4ff;
+  border-left-color: var(--oven);
+  outline: 2px solid var(--oven);
+  outline-offset: 1px;
+}
+
+body.station .oven-box[class*="oven-color-"] {
+  border-top: 5px solid var(--oven);
+}
+
+body.station .oven-box[class*="oven-color-"].selected {
+  border-color: #7ad4ff;
+  border-top-color: var(--oven);
+}
+
+body.station .oven-box[class*="oven-color-"] .oven-box-head {
+  background: var(--oven-tint);
+}
+
+body.station .oven-box-name,
+.oven-pick .oven-name {
+  display: inline-flex;
+  align-items: center;
+}

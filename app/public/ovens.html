@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Ovens · Oven Cure Board</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="pin"></div>
+  <div id="shell" hidden>
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">PacSci EMC</p>
+        <h1>Ovens</h1>
+      </div>
+      <button id="lock" class="btn lock" type="button" hidden>Lock</button>
+    </header>
+    <nav class="nav" aria-label="Sections">
+      <a href="/">Station</a>
+      <a href="/ovens" aria-current="page">Ovens</a>
+      <a href="/history">History</a>
+      <a href="/board">TV board</a>
+    </nav>
+    <p id="banner" class="banner" role="status" hidden></p>
+    <main id="app"></main>
+  </div>
+  <script type="module" src="/ovens.js"></script>
+</body>
+</html>

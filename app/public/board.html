@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#05080c">
+  <title>Oven Cure Board</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Oven Cure Board</h1>
+      </div>
+    </div>
+    <div id="counts" class="counts" aria-live="polite"></div>
+    <div class="clock-block">
+      <p id="clock" class="clock">--:--:--</p>
+      <p id="link-state" class="link-state" hidden>Offline</p>
+    </div>
+  </header>
+  <main id="grid" class="grid"></main>
+  <div id="available" class="available-row"></div>
+  <footer class="legend">
+    <p>Green cooking · Yellow almost done · Red flashing take it out</p>
+    <button id="sound-chip" class="sound-chip" type="button">Sound off</button>
+  </footer>
+  <button id="sound-gate" class="sound-gate" type="button">
+    <strong>Tap to enable sound</strong>
+  </button>
+  <script type="module" src="/board.js"></script>
+</body>
+</html>

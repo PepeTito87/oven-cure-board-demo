@@ -1,0 +1,14 @@
+{
+  "name": "oven-cure-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Floor display and operator tools for oven cure times.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

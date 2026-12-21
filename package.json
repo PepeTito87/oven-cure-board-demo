@@ -1,0 +1,13 @@
+{
+  "name": "oven-cure-board-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public demo of the Oven Cure Board with generic sample data. No dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node app/server.js"
+  }
+}

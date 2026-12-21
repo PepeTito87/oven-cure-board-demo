@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Bench station · Oven Cure Board</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="station">
+  <div id="pin"></div>
+  <div id="shell" hidden>
+    <header class="page-head">
+      <h1>Station</h1>
+      <div class="head-actions">
+      <a class="tv-link" href="/board" target="_blank" rel="noopener">Open TV board</a>
+      <details class="settings">
+        <summary>Settings</summary>
+        <div class="settings-panel">
+          <a href="/ovens">Ovens</a>
+          <a href="/history">History</a>
+          <a href="/board">TV board</a>
+          <button id="lock" class="btn lock" type="button" hidden>Lock</button>
+          <div id="preset-admin"></div>
+        </div>
+      </details>
+      </div>
+    </header>
+    <p id="banner" class="banner" role="status" hidden></p>
+    <main id="app"></main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

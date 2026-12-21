@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -235,6 +235,25 @@ function lanAddresses() {
 // Demo mode (DEMO_MODE=1) fills an empty database with generic sample data so a public
 // demo looks alive. It never runs unless DEMO_MODE is set, and never touches a database
 // that already has cures in it.
+// Demo-only visit tracking. Nothing about visits is ever sent to the browser or shown
+// on a page; visits are written to stdout ([DEMO_VISIT] lines, kept in Render logs)
+// and to a local demo_visits table.
+const BOT_UA = /bot|crawl|spider|slurp|render|health|uptime|monitor|pingdom|curl|wget|python|go-http|httpclient|java\/|okhttp|axios|node-fetch|headless|preview|facebookexternalhit|embedly|lighthouse/i;
+
+function recordDemoVisit(db, req, pathname) {
+  try {
+    if (pathname !== '/' && pathname !== '/board') return;
+    const ua = String(req.headers['user-agent'] || '');
+    if (!ua || BOT_UA.test(ua)) return;
+    const visitor = createHash('sha256').update(clientIp(req) + '|' + ua).digest('hex').slice(0, 8);
+    db.exec('CREATE TABLE IF NOT EXISTS demo_visits (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, path TEXT NOT NULL, visitor TEXT NOT NULL)');
+    db.prepare('INSERT INTO demo_visits (at, path, visitor) VALUES (?, ?, ?)').run(Date.now(), pathname, visitor);
+    console.log('[DEMO_VISIT] path=' + pathname + ' visitor=' + visitor);
+  } catch (error) {
+    console.error('demo visit log failed', error);
+  }
+}
+
 function demoModeEnabled() {
   const value = String(process.env.DEMO_MODE || '').trim().toLowerCase();
   return value === '1' || value === 'true' || value === 'yes';
@@ -312,7 +331,8 @@ export async function startServer(options = {}) {
   if (options.pin !== undefined) process.env.APP_PIN = options.pin;
   const dataDir = options.dataDir || process.env.DATA_DIR || path.resolve('data');
   const db = openDatabase(dataDir);
-  if (demoModeEnabled()) seedDemoData(db);
+  const demoMode = demoModeEnabled();
+  if (demoMode) seedDemoData(db);
   const bindHost = listenHost(options);
   const clients = new Set();
   const attempts = new Map();
@@ -353,6 +373,8 @@ export async function startServer(options = {}) {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const pathname = url.pathname.replace(/\/+$/, '') || '/';
     const method = req.method || 'GET';
+
+    if (demoMode && method === 'GET') recordDemoVisit(db, req, pathname);
 
     if (method === 'GET' && pathname === '/health') {
       db.prepare('SELECT 1 AS ok').get();
